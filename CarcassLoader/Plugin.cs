@@ -1,8 +1,12 @@
 ﻿using BepInEx;
 using BepInEx.Configuration;
+using CarcassEnemy;
 using HarmonyLib;
+using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Reflection;
+using UnityEngine;
 
 namespace CarcassLoader
 {
@@ -57,7 +61,7 @@ namespace CarcassLoader
 
             if(!File.Exists(dllFilePath))
             {
-                Logger.LogFatal("CarcassEnemy.dll runtime could not be found!");
+                Logger.LogFatal($"{CARCASS_RUNTIME} could not be found!");
                 return false;
             }
 
@@ -67,7 +71,7 @@ namespace CarcassLoader
 
                 if(asm == null)
                 {
-                    Logger.LogFatal("CarcassEnemy.dll runtime is null! Your dll may be corrupted.");
+                    Logger.LogFatal($"{CARCASS_RUNTIME} integrity failure! Your dll may be corrupted.");
                     return false;
                 }
 

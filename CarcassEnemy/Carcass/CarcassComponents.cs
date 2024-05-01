@@ -4,7 +4,6 @@ using UnityEngine;
 
 namespace CarcassEnemy
 {
-    [RequireComponent(typeof(Carcass))]
     public class CarcassComponents : MonoBehaviour
     {
         [Header("Component References")]

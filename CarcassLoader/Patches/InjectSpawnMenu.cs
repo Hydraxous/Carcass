@@ -11,8 +11,8 @@ namespace CarcassLoader.Patches
     {
         private static bool injected;
 
-        [HarmonyPatch("Awake"), HarmonyPrefix]
-        private static void Start(ref SpawnableObjectsDatabase ___objects)
+        [HarmonyPatch(nameof(SpawnMenu.Awake)), HarmonyPrefix]
+        private static void SpawnMenu_Awake(ref SpawnableObjectsDatabase ___objects)
         {
             //Only add our content once, since the ScriptableObject's data will persist between scene loads.
             if (injected)

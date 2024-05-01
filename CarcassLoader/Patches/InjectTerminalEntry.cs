@@ -9,8 +9,8 @@ namespace CarcassLoader.Patches
     {
         private static bool injected;
 
-        [HarmonyPatch("Start"), HarmonyPrefix]
-        private static void Start(ref SpawnableObjectsDatabase ___objects)
+        [HarmonyPatch(nameof(EnemyInfoPage.Start)), HarmonyPrefix]
+        private static void EnemyInfoPage_Start(ref SpawnableObjectsDatabase ___objects)
         {
             //Only add our content once, since the ScriptableObject's data will persist between scene loads.
             if (injected)

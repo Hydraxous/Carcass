@@ -1,10 +1,9 @@
 ﻿using CarcassEnemy;
 using CarcassLoader.Assets;
-using System.Collections;
-using System.Collections.Generic;
 using System;
-using UnityEngine;
+using System.Collections.Generic;
 using System.Linq;
+using UnityEngine;
 
 namespace CarcassLoader
 {
@@ -13,6 +12,9 @@ namespace CarcassLoader
     {
         private void Update()
         {
+            if (!Plugin.EnableDebugTool.Value)
+                return;
+
             if (Input.GetKeyDown(KeyCode.J))
                 SpawnCarcass();
 
@@ -42,9 +44,6 @@ namespace CarcassLoader
                     if(target != null)
                         c.SetTarget(target.transform);
                 });
-
-            if (Input.GetKeyDown(KeyCode.Keypad9))
-                ForEachCarcassDo((c) => c.SetShouldAttackPlayer(false));
         }
 
         private void SpawnCarcass()

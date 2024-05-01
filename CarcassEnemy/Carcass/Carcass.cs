@@ -11,7 +11,6 @@ using UnityEngine;
 
 namespace CarcassEnemy
 {
-    [RequireComponent(typeof(CarcassComponents))]
     public class Carcass : MonoBehaviour, IEnemy, IEnrage, IAlter, IAlterOptions<bool>, IAlterOptions<float>
     {
         //References
@@ -114,6 +113,7 @@ namespace CarcassEnemy
 
         private void Start()
         {
+            PatchMaterials();
             ResolveTarget();
             StartCoroutine(ActionFailsafe());
             SummonEyes();
@@ -1573,6 +1573,74 @@ namespace CarcassEnemy
                     Debug.LogError(e);
                 }
             }
+        }
+
+        private void PatchMaterials()
+        {
+
+            Material enemyBaseMat = UKPrefabs.StrayMaterial.Asset;
+            if(enemyBaseMat == null)
+            {
+                Debug.LogWarning("Failed to find shader psx/unlit/ambient");
+                return;
+            }
+
+            Renderer carcRenderer = Components.MaterialChanger.Renderer;
+            if (carcRenderer == null)
+            {
+                Debug.LogWarning("Failed to find renderer on carcass");
+                return;
+            }
+
+            //Check if the materials on the renderer match the one in the package.
+            Material[] materials = carcRenderer.materials;
+            bool foundHeadMat = false;
+            bool foundBodyMat = false;
+
+            for (int i = 0; i < materials.Length; i++)
+            {
+                //These are the default materials, so its ok to patch them.
+                Material mat = materials[i];
+                if(mat.name.Contains("Carcass_Body_AO"))
+                {
+                    foundBodyMat = true;
+                }
+                else if(mat.name.Contains("Carcass_Head_AO"))
+                {
+                    foundHeadMat = true;
+                }
+            }
+
+            //Custom materials, ignore shader patching.
+            if(!foundBodyMat || !foundHeadMat)
+                return;
+
+            Material[] newMaterials = new Material[materials.Length];
+            for (int i = 0; i < materials.Length; i++)
+            {
+                newMaterials[i] = PatchShaderMaterial(materials[i], enemyBaseMat);
+            }
+
+            carcRenderer.materials = newMaterials;
+
+            //Patch the enraged materials.
+            for (int i = 0; i < Components.EnragedMaterials.Length; i++)
+            {
+                Components.EnragedMaterials[i] = PatchShaderMaterial(Components.EnragedMaterials[i], enemyBaseMat);
+            }
+
+           
+        }
+
+        private Material PatchShaderMaterial(Material existing, Material newMaterial)
+        {
+            Texture texture = existing.GetTexture("_MainTex");
+            Color color = existing.GetColor("_Color");
+
+            Material final = new Material(newMaterial);
+            final.SetTexture("_MainTex", texture);
+            final.SetColor("_Color", color);
+            return final;
         }
 
         public void SetTarget(Transform target)

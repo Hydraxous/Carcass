@@ -11,8 +11,8 @@ namespace CarcassLoader.Patches
 
         private static bool injected;
 
-        [HarmonyPatch("Start"), HarmonyPostfix]
-        public static void OnStart(EndlessGrid __instance, ref PrefabDatabase ___prefabs)
+        [HarmonyPatch(nameof(EndlessGrid.Start)), HarmonyPostfix]
+        public static void EndlessGrid_Start(EndlessGrid __instance, ref PrefabDatabase ___prefabs)
         {
             if (injected || !Plugin.EnableInCyberGrind.Value)
                 return;

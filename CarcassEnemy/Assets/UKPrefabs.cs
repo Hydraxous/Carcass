@@ -19,6 +19,8 @@ namespace CarcassEnemy.Assets
         public static UKAsset<AudioMixerGroup> GoreMixer { get; private set; } = new UKAsset<AudioMixerGroup>("GoreAudio");
         public static UKAsset<AudioMixerGroup> AllMixer { get; private set; } = new UKAsset<AudioMixerGroup>("AllAudio");
         public static UKAsset<AudioMixerGroup> UnfreezableMixer { get; private set; } = new UKAsset<AudioMixerGroup>("UnfreezableAudio");
+        public static UKAsset<Shader> EnemyShader { get; private set; } = new UKAsset<Shader>("Assets/Shaders/Main/ULTRAKILL-unlit-ambient.shader");
+        public static UKAsset<Material> StrayMaterial { get; private set; } = new UKAsset<Material>("Assets/Materials/Enemies/Stray.mat");
 
     }
 }

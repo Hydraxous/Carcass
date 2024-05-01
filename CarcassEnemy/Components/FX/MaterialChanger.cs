@@ -8,6 +8,8 @@ namespace CarcassEnemy.Components.FX
     public class MaterialChanger : MonoBehaviour
     {
         [SerializeField] private Renderer renderer;
+        public Renderer Renderer => renderer;
+
         private Material[] baseSet;
 
         public void SetMaterialSet(Material[] set)

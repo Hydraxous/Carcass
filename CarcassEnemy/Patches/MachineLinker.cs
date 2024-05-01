@@ -1,4 +1,5 @@
 ﻿using HarmonyLib;
+using System;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -21,8 +22,8 @@ namespace CarcassEnemy.Patches
         //We check if our interface is on the same object as Machine component.
         //Since Machine is the simplest enemy component, we just use it as a relay.
         //we can cache Machines's signature and then prevent it from actually running any code.
-        [HarmonyPatch("Start"), HarmonyPrefix]
-        private static bool Start(Machine __instance)
+        [HarmonyPatch(nameof(Machine.Start)), HarmonyPrefix]
+        private static bool Machine_Start(Machine __instance)
         {
             if (!__instance.TryGetComponent<IEnemy>(out IEnemy enemy))
                 return true;
@@ -31,7 +32,7 @@ namespace CarcassEnemy.Patches
             {
                 machineRelays.Add(__instance);
                 links.Add(__instance, enemy);
-                if(__instance.TryGetComponent<EnemyIdentifier>(out EnemyIdentifier eid))
+                if (__instance.TryGetComponent<EnemyIdentifier>(out EnemyIdentifier eid))
                     eidLinks.Add(__instance, eid);
 
                 __instance.health = enemy.GetHealth();
@@ -47,8 +48,8 @@ namespace CarcassEnemy.Patches
             return machineRelays.Contains(machine);
         }
 
-        [HarmonyPatch("Update"), HarmonyPrefix]
-        private static bool Update(Machine __instance)
+        [HarmonyPatch(nameof(Machine.Update)), HarmonyPrefix]
+        private static bool Machine_Update(Machine __instance)
         {
             if (!IsCustom(__instance))
                 return true;
@@ -58,8 +59,8 @@ namespace CarcassEnemy.Patches
             return false;
         }
 
-        [HarmonyPatch("FixedUpdate"), HarmonyPrefix]
-        private static bool FixedUpdate(Machine __instance)
+        [HarmonyPatch(nameof(Machine.FixedUpdate)), HarmonyPrefix]
+        private static bool Machine_FixedUpdate(Machine __instance)
         {
             return !IsCustom(__instance);
         }
@@ -67,7 +68,7 @@ namespace CarcassEnemy.Patches
         private static Dictionary<Machine, EnemyIdentifier> eidLinks = new Dictionary<Machine, EnemyIdentifier>();
 
         [HarmonyPatch(nameof(Machine.GetHurt)), HarmonyPrefix]
-        private static bool GetHurt(Machine __instance, GameObject target, Vector3 force, float multiplier, float critMultiplier, GameObject sourceWeapon = null)
+        private static bool Machine_GetHurt(Machine __instance, GameObject target, Vector3 force, float multiplier, float critMultiplier, GameObject sourceWeapon = null)
         {
             if (!IsCustom(__instance))
                 return true;
@@ -90,8 +91,20 @@ namespace CarcassEnemy.Patches
             return false;
         }
 
-        [HarmonyPatch(nameof(Machine.GoLimp)), HarmonyPrefix]
-        private static bool GoLimp(Machine __instance)
+        [HarmonyPatch(nameof(Machine.GoLimp), new Type[] { }), HarmonyPrefix]
+        private static bool Machine_GoLimp(Machine __instance)
+        {
+            if (!IsCustom(__instance))
+                return true;
+
+            //Pass logic to linked IEnemy
+            links[__instance]?.Instakill();
+
+            return false;
+        }
+
+        [HarmonyPatch(nameof(Machine.GoLimp), typeof(bool)), HarmonyPrefix]
+        private static bool Machine_GoLimp_bool(Machine __instance)
         {
             if (!IsCustom(__instance))
                 return true;
@@ -103,7 +116,7 @@ namespace CarcassEnemy.Patches
         }
 
         [HarmonyPatch(nameof(Machine.KnockBack)), HarmonyPrefix]
-        private static bool KnockBack(Machine __instance, Vector3 force)
+        private static bool Machine_KnockBack(Machine __instance, Vector3 force)
         {
             if (!IsCustom(__instance))
                 return true;
@@ -115,37 +128,37 @@ namespace CarcassEnemy.Patches
         }
 
         [HarmonyPatch(nameof(Machine.CanisterExplosion)), HarmonyPrefix]
-        private static bool CanisterExplosion(Machine __instance)
+        private static bool Machine_CanisterExplosion(Machine __instance)
         {
             return !IsCustom(__instance);
         }
 
-        [HarmonyPatch("ReadyGib"), HarmonyPrefix]
-        private static bool ReadyGib(Machine __instance)
+        [HarmonyPatch(nameof(Machine.ReadyGib)), HarmonyPrefix]
+        private static bool Machine_ReadyGib(Machine __instance)
         {
             return !IsCustom(__instance);
         }
 
-        [HarmonyPatch("StartHealing"), HarmonyPrefix]
-        private static bool StartHealing(Machine __instance)
+        [HarmonyPatch(nameof(Machine.StartHealing)), HarmonyPrefix]
+        private static bool Machine_StartHealing(Machine __instance)
         {
             return !IsCustom(__instance);
         }
 
-        [HarmonyPatch("StopHealing"), HarmonyPrefix]
-        private static bool StopHealing(Machine __instance)
+        [HarmonyPatch(nameof(Machine.StopHealing)), HarmonyPrefix]
+        private static bool Machine_StopHealing(Machine __instance)
         {
             return !IsCustom(__instance);
         }
 
-        [HarmonyPatch("StopKnockBack"), HarmonyPrefix]
-        private static bool StopKnockBack(Machine __instance)
+        [HarmonyPatch(nameof(Machine.StopKnockBack)), HarmonyPrefix]
+        private static bool Machine_StopKnockBack(Machine __instance)
         {
             return !IsCustom(__instance);
         }
 
-        [HarmonyPatch("OnEnable"), HarmonyPrefix]
-        private static bool OnEnable(Machine __instance)
+        [HarmonyPatch(nameof(Machine.OnEnable)), HarmonyPrefix]
+        private static bool Machine_OnEnable(Machine __instance)
         {
             return !IsCustom(__instance);
         }
