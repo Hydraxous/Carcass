@@ -4,7 +4,6 @@ using Sandbox;
 using System;
 using System.Collections;
 using System.Collections.Generic;
-using System.Data;
 using System.Linq;
 using System.Reflection;
 using UnityEngine;
@@ -55,6 +54,7 @@ namespace CarcassEnemy
         private float healCooldownTimer;
         private float eyeRespawnTimer;
         private float targetCheckTimer = 1f;
+        private float blackHoleTimer = 0f;
 
         private Delegate lastAttack;
 
@@ -65,6 +65,7 @@ namespace CarcassEnemy
         private List<Drone> spawnedEyes = new List<Drone>();
         private List<GameObject> activeSigils = new List<GameObject>();
         private GameObject spawnedEnrageEffect;
+        private GameObject spawnedBlackHole;
 
         private EnemyTarget target
         {
@@ -192,6 +193,28 @@ namespace CarcassEnemy
                 {
                     ResolveTarget();
                     targetCheckTimer = Parameters.targetCheckDelay;
+                }
+            }
+
+            if(blackHoleTimer > 0f)
+            {
+                blackHoleTimer -= dt;
+                if(blackHoleTimer <= 0f)
+                {
+                    if(spawnedBlackHole != null)
+                    {
+                        GameObject destroyBlackHole = spawnedBlackHole;
+                        spawnedBlackHole = null;
+
+                        if(destroyBlackHole.TryGetComponent<BlackHoleProjectile>(out BlackHoleProjectile blackHoleProj))
+                        {
+                            blackHoleProj.Explode();
+                        }
+                        else
+                        {
+                            GameObject.Destroy(destroyBlackHole);
+                        }
+                    }
                 }
             }
         }
@@ -383,6 +406,7 @@ namespace CarcassEnemy
 
             float verticalDistance = toTarget.y;
             float lateralDistance = toTarget.XZ().magnitude;
+            float distance = toTarget.magnitude;
 
             List<Delegate> attackPool = new List<Delegate>();
 
@@ -412,6 +436,11 @@ namespace CarcassEnemy
                 attackPool.Add(BarrageAttack);
             else if (hasLineOfSight)
                 attackPool.Add(ShakeAttack);
+
+            if(spawnedBlackHole == null && Components.EnemyIdentifier.difficulty > 3 && hasLineOfSight && distance < 50f)
+            {
+                attackPool.Add(BlackHoleAttack);
+            }
 
             if (lastAttack != null)
                 attackPool.Remove(lastAttack);
@@ -501,6 +530,37 @@ namespace CarcassEnemy
             ActionStart();
             StartCoroutine(EnragedCarpetBomb());
         }
+
+        private GameObject blackHoleChargingFX;
+
+        public void BlackHoleAttack()
+        {
+            if (Components.BlackHoleSpawnChargeFX != null)
+            {
+                if(blackHoleChargingFX != null)
+                {
+                    GameObject toDestroy = blackHoleChargingFX;
+                    blackHoleChargingFX = null;
+                    GameObject.Destroy(toDestroy);
+                }
+
+                blackHoleChargingFX = GameObject.Instantiate(Components.BlackHoleSpawnChargeFX, Components.CenterMass);
+            }
+
+            Components.Animation.BlackHole();
+            ActionStart();
+            StartCoroutine(InvokeAfterAnimation(ActionEnd));
+            onInterupt = () =>
+            {
+                if (blackHoleChargingFX != null)
+                {
+                    GameObject toDestroy = blackHoleChargingFX;
+                    blackHoleChargingFX = null;
+                    GameObject.Destroy(toDestroy);
+                }
+            };
+        }
+
 
         public void StartHealing()
         {
@@ -810,6 +870,7 @@ namespace CarcassEnemy
 
             DestroyAllSigils();
             DestroyAllEyes();
+            DestroyAllBlackHoles();
 
             ForceCountDeath();
 
@@ -847,6 +908,32 @@ namespace CarcassEnemy
                     continue;
 
                 spawnedEyes[i].Explode();
+            }
+        }
+
+        public void DestroyAllBlackHoles()
+        {
+            if (blackHoleChargingFX != null)
+            {
+                GameObject toDestroy = blackHoleChargingFX;
+                blackHoleChargingFX = null;
+                GameObject.Destroy(toDestroy);
+            }
+
+            if (spawnedBlackHole != null)
+            {
+                //Explode the current black hole.
+                if(spawnedBlackHole.TryGetComponent<BlackHoleProjectile>(out BlackHoleProjectile proj))
+                {
+                    proj.Explode();
+                    spawnedBlackHole = null;
+                }
+                else
+                {
+                    GameObject toDestroy = spawnedBlackHole;
+                    spawnedBlackHole = null;
+                    GameObject.Destroy(toDestroy);
+                }
             }
         }
 
@@ -969,6 +1056,58 @@ namespace CarcassEnemy
                 return UKPrefabs.DroneFlesh.Asset;
 
             return Components.DroneFlesh;
+        }
+
+        private GameObject GetBlackHole()
+        {
+            if (Components.BlackHolePrefab == null)
+                return UKPrefabs.BlackHole.Asset;
+
+            return Components.BlackHolePrefab;
+        }
+
+        public void SpawnBlackHole()
+        {
+            //Clean up the charge fx
+            if (blackHoleChargingFX != null)
+            {
+                GameObject toDestroy = blackHoleChargingFX;
+                blackHoleChargingFX = null;
+                GameObject.Destroy(toDestroy);
+            }
+
+            if (!target.isValid)
+                return;
+
+            GameObject blackHolePrefab = GetBlackHole();
+
+            if(blackHolePrefab == null)
+            {
+                Debug.LogError("Carcass: Black Hole Prefab is null!");
+                return;
+            }
+
+            GameObject blackHoleGameObject = GameObject.Instantiate(blackHolePrefab);
+
+            GoreZone gz = GoreZone.ResolveGoreZone(transform);
+            if (gz != null)
+                blackHoleGameObject.transform.SetParent(gz.transform, true);
+
+            blackHoleGameObject.transform.position = Components.LeftHand.position;
+
+            BlackHoleProjectile blackHole = blackHoleGameObject.GetComponent<BlackHoleProjectile>();
+
+            if(blackHole != null)
+            {
+                blackHole.target = target;
+                blackHole.safeType = Components.EnemyIdentifier.enemyType;
+                blackHole.speed = Parameters.blackHoleMoveSpeed * Components.EnemyIdentifier.totalSpeedModifier;
+                blackHole.Activate();
+            }
+
+            //Length of time to keep the black hole alive.
+            blackHoleTimer = Parameters.blackHoleAttackLength;
+            spawnedBlackHole = blackHoleGameObject;
         }
 
         public void SpawnSigil()
@@ -1700,6 +1839,7 @@ namespace CarcassEnemy
         {
             DestroyAllEyes();
             DestroyAllSigils();
+            DestroyAllBlackHoles();
         }
 
         #region ALTER

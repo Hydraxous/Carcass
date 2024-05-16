@@ -1,8 +1,5 @@
 ﻿using CarcassEnemy.Assets;
-using System;
 using System.Collections;
-using System.Collections.Generic;
-using System.Text;
 using UnityEngine;
 
 namespace CarcassEnemy
@@ -25,6 +22,29 @@ namespace CarcassEnemy
         };
 
         private Transform target;
+
+        private void Awake()
+        {
+            if(hurtBox == null)
+            {
+                hurtBox = GetComponentInChildren<HashedTrigger>(true);
+            }
+
+            if(animator == null)
+            {
+                animator = GetComponentInChildren<Animator>(true);
+            }
+
+            if(healOrbPrefab == null)
+            {
+                healOrbPrefab = StandbyAssets.HealOrb;
+            }
+
+            if(spawnFX == null)
+            {
+                spawnFX = StandbyAssets.GrabbySpawnFX;
+            }
+        }
 
         private void Start()
         {

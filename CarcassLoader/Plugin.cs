@@ -1,12 +1,9 @@
 ﻿using BepInEx;
 using BepInEx.Configuration;
-using CarcassEnemy;
+using CarcassLoader.Assets;
 using HarmonyLib;
-using System;
-using System.Collections.Generic;
 using System.IO;
 using System.Reflection;
-using UnityEngine;
 
 namespace CarcassLoader
 {
@@ -41,6 +38,8 @@ namespace CarcassLoader
             AssetLoader = new AssetLoader(Properties.Resources.Carcass);
             harmony = new Harmony(PLUGIN_GUID + ".harmony");
             harmony.PatchAll();
+
+            CarcassAssets.InjectStandbyAssets();
 
             Logger.LogInfo($"{PLUGIN_NAME} is loaded!");
             EnableInCyberGrind = Config.Bind<bool>("General", "EnableInCyberGrind", true, "Enables Carcass In Cybergrind");

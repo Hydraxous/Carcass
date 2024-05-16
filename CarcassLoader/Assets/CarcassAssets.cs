@@ -1,4 +1,5 @@
-﻿using UnityEngine;
+﻿using CarcassEnemy.Assets;
+using UnityEngine;
 
 namespace CarcassLoader.Assets
 {
@@ -11,6 +12,13 @@ namespace CarcassLoader.Assets
         public static Sprite CarcassIcon => Plugin.AssetLoader.LoadAsset<Sprite>("carcass_icon");
         public static Sprite FunkoSpawnIcon => Plugin.AssetLoader.LoadAsset<Sprite>("CarcassFunkoPopSpawnIcon");
         public static Material CarcassEyeMaterial => Plugin.AssetLoader.LoadAsset<Material>("CarcassEye_Material");
+
+        public static GameObject GrabbyHand => Plugin.AssetLoader.LoadAsset<GameObject>("GrabbyArm");
+        public static GameObject Sigil => Plugin.AssetLoader.LoadAsset<GameObject>("CarcassSigil");
+        public static GameObject HealOrb => Plugin.AssetLoader.LoadAsset<GameObject>("CarcassHealOrb");
+        public static GameObject GrabbySpawnFX => Plugin.AssetLoader.LoadAsset<GameObject>("vfx_GrabbySpawn");
+        public static GameObject SigilActivateFX => Plugin.AssetLoader.LoadAsset<GameObject>("vfx_SigilActivate");
+
 
         private static SpawnableObject carcassSpawnable;
         private static SpawnableObject funkoSpawnable;
@@ -63,6 +71,15 @@ namespace CarcassLoader.Assets
             spawnable.gridIcon = CarcassAssets.FunkoSpawnIcon;
             spawnable.backgroundColor = new Color(0.349f, 0.349f, 0.349f, 1f); //TODO
             return spawnable;
+        }
+
+        internal static void InjectStandbyAssets()
+        {
+            StandbyAssets.GrabbyHand = GrabbyHand;
+            StandbyAssets.Sigil = Sigil;
+            StandbyAssets.HealOrb = HealOrb;
+            StandbyAssets.GrabbySpawnFX = GrabbySpawnFX;
+            StandbyAssets.SigilActivateFX = SigilActivateFX;
         }
     }
 }

@@ -89,5 +89,8 @@ namespace CarcassEnemy
         public float carpetBombProjectileDelay = 0.4f;
 
         public bool enableEnrageWildAttacks;
+
+        public float blackHoleAttackLength = 12f;
+        public float blackHoleMoveSpeed = 10f;
     }
 }

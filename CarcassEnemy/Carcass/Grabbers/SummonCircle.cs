@@ -1,7 +1,5 @@
 ﻿using CarcassEnemy.Assets;
-using Logic;
 using System.Collections;
-using ULTRAKILL.Cheats;
 using UnityEngine;
 
 namespace CarcassEnemy
@@ -11,6 +9,24 @@ namespace CarcassEnemy
         [SerializeField] private GameObject grabbyHandPrefab;
         [SerializeField] private GameObject activateFX;
         [SerializeField] private Animator animator;
+
+        private void Awake()
+        {
+            if(animator == null)
+            {
+                animator = GetComponentInChildren<Animator>();
+            }
+
+            if(grabbyHandPrefab == null)
+            {
+                grabbyHandPrefab = StandbyAssets.GrabbyHand;
+            }
+
+            if(activateFX == null)
+            {
+                activateFX = StandbyAssets.SigilActivateFX;
+            }
+        }
 
         private static string animatorActivatedName = "Activated";
 

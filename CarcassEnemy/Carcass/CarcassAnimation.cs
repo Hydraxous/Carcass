@@ -1,6 +1,5 @@
 ﻿using UnityEngine;
 using UnityEngine.Events;
-using UnityEngine.UI;
 
 namespace CarcassEnemy
 {
@@ -20,8 +19,23 @@ namespace CarcassEnemy
         private static readonly int summon = Animator.StringToHash("Summon");
         private static readonly int killEyes = Animator.StringToHash("KillEyes");
         private static readonly int death = Animator.StringToHash("Death");
+        private static readonly int blackHole = Animator.StringToHash("BlackHole");
 
         private static readonly string retreatingID = "Retreating";
+
+        private SkinnedMeshRenderer skinnedMeshRenderer;
+
+        private void Awake()
+        {
+            if(vibrationTarget == null)
+            {
+                //First child is mesh holder transform.
+                vibrationTarget = Carcass.gameObject.transform.GetChild(0);
+            }
+
+            //Mesh
+            skinnedMeshRenderer = GetComponentInChildren<SkinnedMeshRenderer>();
+        }
 
         public Carcass Carcass
         {
@@ -32,6 +46,7 @@ namespace CarcassEnemy
                 return carcass;
             }
         }
+
         public Animator Animator 
         { 
             get
@@ -56,10 +71,10 @@ namespace CarcassEnemy
 
         public void SetVisible(bool visible)
         {
-            if (vibrationTarget == null)
+            if (skinnedMeshRenderer == null)
                 return;
 
-            vibrationTarget.gameObject.SetActive(visible);
+            skinnedMeshRenderer.enabled = visible;
         }
 
         public void SetVibrating(bool shaking)
@@ -108,25 +123,20 @@ namespace CarcassEnemy
             vibrationTarget.localPosition = vibrationStartPosition + UnityEngine.Random.onUnitSphere*vibrationRange;
         }
 
-        public UnityEvent OnFireExplosiveProjectile;
-
         public void FireExplosiveProjectile()
         {
-            OnFireExplosiveProjectile?.Invoke();
+            Carcass.FireExplosiveProjectile();
         }
-
-        public UnityEvent OnSummonSigil;
 
         public void SpawnSigil()
         {
-            OnSummonSigil?.Invoke();
+            Carcass.Components.SigilFxSpawner.Spawn();
+            Carcass.SpawnSigil();
         }
-
-        public UnityEvent OnActionDone;
 
         public void ActionDone()
         {
-            OnActionDone?.Invoke();
+            Carcass.ActionEnd();
         }
 
         public void Dash()
@@ -149,12 +159,21 @@ namespace CarcassEnemy
         public void Dodge()
         {
             Animator.Play(dodge, 0, 0);
-            OnDodge?.Invoke();
         }
 
         public void Spin()
         {
             Animator.Play(spin, 0, 0);
+        }
+
+        public void BlackHole()
+        {
+            Animator.Play(blackHole, 0,0);
+        }
+
+        public void SpawnBlackHole()
+        {
+            Carcass.SpawnBlackHole();
         }
 
         public void Summon()

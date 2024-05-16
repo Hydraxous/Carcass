@@ -1,11 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.IO;
-using System.Text;
-using Newtonsoft.Json;
-using UnityEngine;
-
-namespace CarcassEnemy
+﻿namespace CarcassEnemy
 {
     public static class CarcassCFG
     {

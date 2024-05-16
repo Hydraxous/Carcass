@@ -1,4 +1,5 @@
-﻿using CarcassEnemy.Components.FX;
+﻿using CarcassEnemy.Components;
+using CarcassEnemy.Components.FX;
 using System;
 using UnityEngine;
 
@@ -17,6 +18,9 @@ namespace CarcassEnemy
         [SerializeField] private Transform centerMass;
         public Transform CenterMass => centerMass;
 
+        [SerializeField] private Transform leftHand;
+        public Transform LeftHand => leftHand;
+
         [SerializeField] private HashedTrigger spinHitbox;
         public HashedTrigger SpinHitbox => spinHitbox;
 
@@ -27,7 +31,16 @@ namespace CarcassEnemy
         public Animator Animator => animator;
 
         [SerializeField] private CarcassAnimation animation;
-        public CarcassAnimation Animation => animation;
+        public CarcassAnimation Animation
+        {
+            get
+            {
+                if(animation == null)
+                    animation = GetComponentInChildren<CarcassAnimation>();
+
+                return animation;
+            }
+        }
 
         [SerializeField] private Machine machine;
         public Machine Machine => machine;
@@ -43,6 +56,9 @@ namespace CarcassEnemy
 
         [SerializeField] private MaterialChanger materialChanger;
         public MaterialChanger MaterialChanger => materialChanger;
+
+        [SerializeField] private GameObjectSpawner sigilFxSpawner;
+        public GameObjectSpawner SigilFxSpawner => sigilFxSpawner;
 
         [SerializeField] private GameObject[] hitboxes;
         public GameObject[] Hitboxes
@@ -67,6 +83,9 @@ namespace CarcassEnemy
 
         [SerializeField] private GameObject psychosisFXPrefab;
         public GameObject PsychosisFXPrefab => psychosisFXPrefab;
+
+        [SerializeField] private GameObject blackHoleSpawnChargeFX;
+        public GameObject BlackHoleSpawnChargeFX => blackHoleSpawnChargeFX;
 
         [SerializeField] private GameObject healAuraFX;
         public GameObject HealAuraFX => healAuraFX;
@@ -111,5 +130,8 @@ namespace CarcassEnemy
 
         [SerializeField] private GameObject lightShaftFX;
         public GameObject LightShaftFX => lightShaftFX;
+
+        [SerializeField] private GameObject blackHolePrefab;
+        public GameObject BlackHolePrefab => blackHolePrefab;
     }
 }
