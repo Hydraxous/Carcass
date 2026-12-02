@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
-    <TargetFramework>netstandard2.0</TargetFramework>
+    <TargetFramework>netstandard2.1</TargetFramework>
     <AssemblyName>CarcassLoader</AssemblyName>
     <Description>Loader mod for the CarcassRuntime with packaged assets</Description>
     <Version>1.0.7</Version>

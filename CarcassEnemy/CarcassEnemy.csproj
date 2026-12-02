@@ -1,23 +1,15 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
-    <TargetFramework>netstandard2.0</TargetFramework>
+    <TargetFramework>netstandard2.1</TargetFramework>
     <AssemblyName>CarcassEnemy</AssemblyName>
     <Description>A custom enemy for ULTRAKILL</Description>
-    <Version>1.0.5</Version>
+    <Version>1.1.2</Version>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <LangVersion>latest</LangVersion>
     <Authors>Hydraxous</Authors>
     <Copyright>Free to use in your Ultrakill levels, please credit both Rem_Safe_Space and Hydraxous if you use it.</Copyright>
   </PropertyGroup>
-
-  <ItemGroup>
-    <PackageReference Include="BepInEx.Analyzers" Version="1.*" PrivateAssets="all" />
-    <PackageReference Include="BepInEx.Core" Version="5.*" />
-    <PackageReference Include="BepInEx.PluginInfoProps" Version="1.*" />
-    <PackageReference Include="Newtonsoft.Json" Version="13.0.3" />
-    <PackageReference Include="UnityEngine.Modules" Version="2019.4.40" IncludeAssets="compile" />
-  </ItemGroup>
   
   <ItemGroup Condition="'$(TargetFramework.TrimEnd(`0123456789`))' == 'net'">
     <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies" Version="1.0.2" PrivateAssets="all" />
@@ -102,6 +94,12 @@
 	<Reference Include="Configgy">
 		<HintPath>$(LibraryPath)\Other\Configgy.dll</HintPath>
 	</Reference>
+	  <Reference Include="BepInEx">
+		  <HintPath>$(LibraryPath)\BepInEx\BepInEx.dll</HintPath>
+	  </Reference>
+	  <Reference Include="HarmonyLib">
+		  <HintPath>$(LibraryPath)\BepInEx\0Harmony.dll</HintPath>
+	  </Reference>
   </ItemGroup>
   
   <ItemGroup>
